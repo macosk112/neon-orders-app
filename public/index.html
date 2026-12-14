@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Neon Orders Explorer — sample_orders</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --info: #2563eb;
+      --info-soft: #dbeafe;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: #1f2937;
+        --primary: #38bdf8;
+        --primary-hover: #7dd3fc;
+        --primary-soft: rgba(56, 189, 248, 0.14);
+        --accent: #fbbf24;
+        --accent-soft: rgba(251, 191, 36, 0.15);
+        --success: #34d399;
+        --success-soft: rgba(52, 211, 153, 0.15);
+        --info: #60a5fa;
+        --info-soft: rgba(96, 165, 250, 0.15);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.15);
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.3);
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .status-pill.live {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 30%, transparent);
+    }
+    .status-pill.live .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 25%, transparent);
+    }
+
+    .status-pill.demo {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .status-pill.demo .status-dot {
+      background: var(--accent);
+    }
+
+    .status-pill.loading {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+    .status-pill.loading .status-dot {
+      background: var(--info);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    .status-pill.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .status-pill.error .status-dot {
+      background: var(--danger);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Buttons & Inputs */
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 40px;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+    }
+    @media (prefers-color-scheme: dark) {
+      .btn-primary {
+        color: #082f49;
+      }
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    /* Alert Banner */
+    .banner {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      display: none;
+      gap: 0.65rem;
+      align-items: flex-start;
+    }
+    .banner.show {
+      display: flex;
+    }
+    .banner.warn {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .banner.error {
+      background: var(--danger-soft);
+      border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+      color: var(--danger);
+    }
+    .banner code {
+      font-family: var(--font-mono);
+      background: rgba(0, 0, 0, 0.08);
+      padding: 0.12rem 0.35rem;
+      border-radius: 5px;
+      font-size: 0.82rem;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      min-width: 0;
+    }
+
+    /* Connection Drawer */
+    .conn-panel {
+      display: none;
+    }
+    .conn-panel.open {
+      display: block;
+    }
+    .conn-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    @media (min-width: 768px) {
+      .conn-grid {
+        grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+      }
+    }
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+    .token-row {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .conn-footer {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.4rem;
+      background: var(--surface-alt);
+      padding: 0.3rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 7px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (min-width: 820px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1rem;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 0.25rem;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Category Breakdown & Filters Layout */
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    @media (min-width: 960px) {
+      .dashboard-split {
+        grid-template-columns: 300px minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* Category Bars */
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .cat-item {
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s ease;
+    }
+    .cat-item:hover, .cat-item.selected {
+      background: var(--surface-alt);
+    }
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .cat-bar-track {
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Filters Bar */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+    @media (min-width: 640px) {
+      .filters-grid {
+        grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* SQL Query Trace */
+    .sql-trace {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.76rem;
+      min-width: 0;
+    }
+    .sql-trace code {
+      font-family: var(--font-mono);
+      color: var(--text);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      min-width: 0;
+      flex: 1;
+    }
+    .latency-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Desktop Table vs Mobile Cards */
+    .table-wrap {
+      display: none;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.87rem;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover {
+      background: color-mix(in srgb, var(--surface-alt) 55%, transparent);
+    }
+
+    /* Mobile Order Cards */
+    .mobile-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .order-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .order-id {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .order-product {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+    .order-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .order-amount {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (min-width: 768px) {
+      .table-wrap {
+        display: block;
+      }
+      .mobile-cards {
+        display: none;
+      }
+    }
+
+    /* Status & Category Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.58rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .badge-completed {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .badge-shipped {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+    .badge-processing {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .chip {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Custom SQL Console */
+    .sql-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .sql-editor {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .generic-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: 0.85rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🦆</div>
+        <div>
+          <div class="brand-title">Neon Orders</div>
+          <div class="brand-sub" id="targetTableLabel">public.sample_orders</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-pill" id="connStatusPill">
+          <span class="status-dot"></span>
+          <span id="connStatusText">Initializing...</span>
+        </div>
+        
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Error Banner -->
+    <div class="banner error" id="errorBanner">
+      <div>❌</div>
+      <div id="errorBannerText"></div>
+    </div>
+
+    <!-- View Mode Switcher -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.65rem;">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tabDashboardBtn" type="button" role="tab">📊 Dashboard</button>
+        <button class="tab-btn" id="tabSqlBtn" type="button" role="tab">💻 Custom SQL</button>
+      </div>
+
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn btn-sm" id="refreshBtn" type="button">🔄 รีเฟรช</button>
+        <button class="btn btn-sm" id="exportCsvBtn" type="button">⬇️ Export CSV</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: DASHBOARD VIEW -->
+    <div id="dashboardView" style="display:flex;flex-direction:column;gap:1rem;">
+      <!-- KPI Summary -->
+      <section class="kpi-grid" aria-label="สรุปยอดคำสั่งซื้อ">
+        <div class="kpi-card">
+          <div class="kpi-label">คำสั่งซื้อทั้งหมด</div>
+          <div class="kpi-value" id="kpiTotalOrders">—</div>
+          <div class="kpi-sub" id="kpiModeNote">ตามตัวกรองที่เลือก</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ยอดขายรวม (USD)</div>
+          <div class="kpi-value" id="kpiTotalRevenue">—</div>
+          <div class="kpi-sub">SUM(amount_usd)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ยอดเฉลี่ยต่อบิล</div>
+          <div class="kpi-value" id="kpiAvgOrder">—</div>
+          <div class="kpi-sub">AVG(amount_usd)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">สำเร็จแล้ว (Completed)</div>
+          <div class="kpi-value" id="kpiCompleted">—</div>
+          <div class="kpi-sub" id="kpiCompletedPct">—</div>
+        </div>
+      </section>
+
+      <div class="dashboard-split">
+        <!-- Category Breakdown Card -->
+        <aside class="card">
+          <div class="section-title">
+            <span>📦 ยอดขายตามหมวดหมู่</span>
+            <button class="btn btn-sm hidden" id="resetCatBtn" type="button">ทั้งหมด</button>
+          </div>
+          <div class="cat-list" id="categoryList">
+            <div class="empty-state">กำลังโหลด...</div>
+          </div>
+        </aside>
+
+        <!-- Main Orders Explorer Card -->
+        <section class="card">
+          <div class="filters-grid">
+            <input
+              id="searchInput"
+              class="input"
+              type="search"
+              placeholder="🔍 ค้นหาชื่อลูกค้า หรือ สินค้า..."
+            />
+            <select id="categorySelect" class="select" aria-label="กรองตามหมวดหมู่">
+              <option value="">ทุกหมวดหมู่ (Category)</option>
+            </select>
+            <select id="statusSelect" class="select" aria-label="กรองตามสถานะ">
+              <option value="">ทุกสถานะ (Status)</option>
+              <option value="completed">completed</option>
+              <option value="shipped">shipped</option>
+              <option value="processing">processing</option>
+            </select>
+            <select id="sortSelect" class="select" aria-label="เรียงลำดับ">
+              <option value="date_desc">วันที่ล่าสุด ↓</option>
+              <option value="amount_desc">ยอดเงิน สูง → ต่ำ</option>
+              <option value="amount_asc">ยอดเงิน ต่ำ → สูง</option>
+              <option value="id_asc">Order ID น้อย → มาก</option>
+            </select>
+          </div>
+
+          <div class="sql-trace" title="คำสั่ง SQL ที่รันใช้งาน">
+            <code id="executedSqlText">SELECT * FROM public.sample_orders;</code>
+            <span class="latency-badge" id="queryLatencyBadge">— ms</span>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>วันที่สั่งซื้อ</th>
+                  <th>ลูกค้า</th>
+                  <th>สินค้า</th>
+                  <th>หมวดหมู่</th>
+                  <th style="text-align:right;">ยอดเงิน (USD)</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Responsive Cards -->
+          <div class="mobile-cards" id="ordersMobileCards"></div>
+
+          <div class="empty-state hidden" id="emptyOrdersState">
+            ไม่พบข้อมูลคำสั่งซื้อที่ตรงกับเงื่อนไข
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 2: CUSTOM SQL CONSOLE -->
+    <section class="card hidden" id="sqlView">
+      <div class="section-title">
+        <span>💻 รัน PostgreSQL บน Neon โดยตรง</span>
+        <span class="latency-badge" id="customSqlLatency">พร้อมใช้งาน</span>
+      </div>
+
+      <div class="sql-presets">
+        <button class="btn btn-sm" type="button" data-preset="all">ดูข้อมูลทั้งหมด</button>
+        <button class="btn btn-sm" type="button" data-preset="by_category">สรุปยอดตามหมวดหมู่</button>
+        <button class="btn btn-sm" type="button" data-preset="top_customers">ลูกค้าที่มียอดซื้อสูงสุด</button>
+        <button class="btn btn-sm" type="button" data-preset="by_status">สรุปตามสถานะ</button>
+      </div>
+
+      <textarea id="customSqlInput" class="textarea sql-editor" spellcheck="false"></textarea>
+
+      <div style="margin-top:0.65rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:var(--text-muted);">กด Ctrl/Cmd + Enter เพื่อรันคำสั่ง SQL</span>
+        <button class="btn btn-primary" id="runCustomSqlBtn" type="button">▶️ Run Query</button>
+      </div>
+
+      <div class="generic-table-wrap" id="customSqlResultWrap">
+        <div class="empty-state">กด Run Query เพื่อดูผลลัพธ์จาก Neon</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    // =========================================================================
+    // Snapshot fallback matching my_db.main.sample_orders (used ONLY in Demo
+    // Preview mode before an Access Token is entered, so UI works out-of-box)
+    // =========================================================================
+    const SNAPSHOT_ORDERS = [
+      { order_id: 1001, customer_name: "Alice Nguyen", product: "Mechanical Keyboard", category: "Accessories", amount_usd: 129.00, order_date: "2026-12-01", status: "completed" },
+      { order_id: 1002, customer_name: "Minh Tran", product: "27-inch 4K Monitor", category: "Displays", amount_usd: 349.50, order_date: "2026-12-03", status: "completed" },
+      { order_id: 1003, customer_name: "Sara Chen", product: "USB-C Docking Station", category: "Accessories", amount_usd: 89.99, order_date: "2026-12-05", status: "shipped" },
+      { order_id: 1004, customer_name: "David Park", product: "Ergonomic Desk Chair", category: "Furniture", amount_usd: 420.00, order_date: "2026-12-06", status: "processing" },
+      { order_id: 1005, customer_name: "Alice Nguyen", product: "Wireless Trackpad", category: "Accessories", amount_usd: 79.00, order_date: "2026-12-07", status: "completed" }
+    ];
+
+    const SCHEMA = "public";
+    const TABLE = "sample_orders";
+
+    // State
+    let isLiveConnected = false;
+    let currentRows = [];
+
+    // Elements
+    const el = {
+      targetTableLabel: document.getElementById("targetTableLabel"),
+      connStatusPill: document.getElementById("connStatusPill"),
+      connStatusText: document.getElementById("connStatusText"),
+      errorBanner: document.getElementById("errorBanner"),
+      errorBannerText: document.getElementById("errorBannerText"),
+      tabDashboardBtn: document.getElementById("tabDashboardBtn"),
+      tabSqlBtn: document.getElementById("tabSqlBtn"),
+      dashboardView: document.getElementById("dashboardView"),
+      sqlView: document.getElementById("sqlView"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      exportCsvBtn: document.getElementById("exportCsvBtn"),
+      kpiTotalOrders: document.getElementById("kpiTotalOrders"),
+      kpiTotalRevenue: document.getElementById("kpiTotalRevenue"),
+      kpiAvgOrder: document.getElementById("kpiAvgOrder"),
+      kpiCompleted: document.getElementById("kpiCompleted"),
+      kpiCompletedPct: document.getElementById("kpiCompletedPct"),
+      kpiModeNote: document.getElementById("kpiModeNote"),
+      categoryList: document.getElementById("categoryList"),
+      resetCatBtn: document.getElementById("resetCatBtn"),
+      searchInput: document.getElementById("searchInput"),
+      categorySelect: document.getElementById("categorySelect"),
+      statusSelect: document.getElementById("statusSelect"),
+      sortSelect: document.getElementById("sortSelect"),
+      executedSqlText: document.getElementById("executedSqlText"),
+      queryLatencyBadge: document.getElementById("queryLatencyBadge"),
+      ordersTableBody: document.getElementById("ordersTableBody"),
+      ordersMobileCards: document.getElementById("ordersMobileCards"),
+      emptyOrdersState: document.getElementById("emptyOrdersState"),
+      customSqlInput: document.getElementById("customSqlInput"),
+      runCustomSqlBtn: document.getElementById("runCustomSqlBtn"),
+      customSqlLatency: document.getElementById("customSqlLatency"),
+      customSqlResultWrap: document.getElementById("customSqlResultWrap")
+    };
+
+    // Helpers
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeIdentifier(ident, fallback) {
+      const cleaned = String(ident || fallback).trim().replace(/[^a-zA-Z0-9_]/g, "");
+      return cleaned || fallback;
+    }
+
+    function escapeSqlLiteral(str) {
+      return String(str).replace(/'/g, "''");
+    }
+
+    function getFullTableName() {
+      const schema = sanitizeIdentifier(SCHEMA, "public");
+      const table = sanitizeIdentifier(TABLE, "sample_orders");
+      return `${schema}.${table}`;
+    }
+
+    function formatUsd(num) {
+      const n = Number(num || 0);
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(n);
+    }
+
+    function normalizeDuckValue(val) {
+      if (val === null || val === undefined) return null;
+      if (typeof val === "bigint") {
+        const asNum = Number(val);
+        return Number.isSafeInteger(asNum) ? asNum : val.toString();
+      }
+      if (val instanceof Date) {
+        return val.toISOString().slice(0, 10);
+      }
+      if (typeof val === "object") {
+        if (typeof val.toString === "function" && val.toString !== Object.prototype.toString) {
+          return val.toString();
+        }
+        return JSON.stringify(val);
+      }
+      return val;
+    }
+
+    function setStatus(kind, text) {
+      el.connStatusPill.className = `status-pill ${kind}`;
+      el.connStatusText.textContent = text;
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        el.errorBanner.classList.remove("show");
+        el.errorBannerText.textContent = "";
+        return;
+      }
+      el.errorBannerText.textContent = msg;
+      el.errorBanner.classList.add("show");
+    }
+
+    async function connectToNeon() {
+      setStatus("loading", "กำลังเชื่อมต่อ Neon...");
+      try {
+        await runNeonQuery("SELECT 1 AS ok");
+        isLiveConnected = true;
+        setStatus("live", "Neon Live");
+        await refreshDashboard();
+      } catch (err) {
+        isLiveConnected = false;
+        setStatus("error", "เชื่อมต่อไม่สำเร็จ");
+        showError(`เชื่อมต่อ Neon ไม่สำเร็จ: ${err?.message || err}`);
+      }
+    }
+
+    async function runNeonQuery(sql) {
+      const t0 = performance.now();
+      const resp = await fetch("/api/query", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sql })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      const elapsedMs = Math.round(performance.now() - t0);
+      const rows = data.rows.map((row) => {
+        const clean = {};
+        for (const [k, v] of Object.entries(row)) clean[k] = normalizeDuckValue(v);
+        return clean;
+      });
+      return { rows, columns: data.columns, elapsedMs };
+    }
+
+    // Build filtered SQL query for dashboard
+    function buildOrdersQuery() {
+      const fullTable = getFullTableName();
+      const conditions = [];
+
+      const q = el.searchInput.value.trim();
+      if (q) {
+        const safeQ = escapeSqlLiteral(q);
+        conditions.push(
+          `(customer_name ILIKE '%${safeQ}%' OR product ILIKE '%${safeQ}%' OR CAST(order_id AS VARCHAR) ILIKE '%${safeQ}%')`
+        );
+      }
+
+      const cat = el.categorySelect.value;
+      if (cat) {
+        conditions.push(`category = '${escapeSqlLiteral(cat)}'`);
+      }
+
+      const st = el.statusSelect.value;
+      if (st) {
+        conditions.push(`status = '${escapeSqlLiteral(st)}'`);
+      }
+
+      const whereClause = conditions.length ? ` WHERE ${conditions.join(" AND ")}` : "";
+
+      const sortMap = {
+        date_desc: "order_date DESC, order_id DESC",
+        amount_desc: "amount_usd DESC, order_id DESC",
+        amount_asc: "amount_usd ASC, order_id ASC",
+        id_asc: "order_id ASC"
+      };
+      const orderBy = sortMap[el.sortSelect.value] || sortMap.date_desc;
+      const limit = 100;
+
+      const listSql =
+        `SELECT order_id, customer_name, product, category, ` +
+        `CAST(amount_usd AS DOUBLE PRECISION) AS amount_usd, ` +
+        `TO_CHAR(order_date, 'YYYY-MM-DD') AS order_date, status ` +
+        `FROM ${fullTable}${whereClause} ORDER BY ${orderBy} LIMIT ${limit};`;
+
+      const catSql =
+        `SELECT category, COUNT(*) AS order_count, ` +
+        `CAST(COALESCE(SUM(amount_usd), 0) AS DOUBLE PRECISION) AS revenue_usd ` +
+        `FROM ${fullTable} GROUP BY category ORDER BY revenue_usd DESC;`;
+
+      return { listSql, catSql };
+    }
+
+    // Demo snapshot query fallback (before user supplies token)
+    function evaluateDemoSnapshot() {
+      const q = el.searchInput.value.trim().toLowerCase();
+      const cat = el.categorySelect.value;
+      const st = el.statusSelect.value;
+
+      let filtered = SNAPSHOT_ORDERS.filter((r) => {
+        if (q) {
+          const hay = `${r.order_id} ${r.customer_name} ${r.product}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (cat && r.category !== cat) return false;
+        if (st && r.status !== st) return false;
+        return true;
+      });
+
+      const sort = el.sortSelect.value;
+      filtered.sort((a, b) => {
+        if (sort === "amount_desc") return b.amount_usd - a.amount_usd;
+        if (sort === "amount_asc") return a.amount_usd - b.amount_usd;
+        if (sort === "id_asc") return a.order_id - b.order_id;
+        return b.order_date.localeCompare(a.order_date) || b.order_id - a.order_id;
+      });
+
+      const catMap = new Map();
+      for (const r of SNAPSHOT_ORDERS) {
+        const prev = catMap.get(r.category) || { category: r.category, order_count: 0, revenue_usd: 0 };
+        prev.order_count += 1;
+        prev.revenue_usd += Number(r.amount_usd);
+        catMap.set(r.category, prev);
+      }
+      const categories = Array.from(catMap.values()).sort((a, b) => b.revenue_usd - a.revenue_usd);
+
+      return { filtered, categories };
+    }
+
+    async function refreshDashboard() {
+      showError("");
+      el.targetTableLabel.textContent = getFullTableName();
+      const { listSql, catSql } = buildOrdersQuery();
+      el.executedSqlText.textContent = listSql;
+
+      if (isLiveConnected) {
+        try {
+          el.queryLatencyBadge.textContent = "Querying...";
+          const [ordersRes, catRes] = await Promise.all([
+            runNeonQuery(listSql),
+            runNeonQuery(catSql)
+          ]);
+          currentRows = ordersRes.rows;
+          el.queryLatencyBadge.textContent = `${ordersRes.elapsedMs} ms (Live)`;
+          el.kpiModeNote.textContent = "ข้อมูลสดจาก Neon";
+          renderOrders(currentRows);
+          renderCategories(catRes.rows);
+        } catch (err) {
+          console.error(err);
+          showError(`รัน SQL ไม่สำเร็จ: ${err?.message || err}`);
+          el.queryLatencyBadge.textContent = "Error";
+        }
+      } else {
+        const { filtered, categories } = evaluateDemoSnapshot();
+        currentRows = filtered;
+        el.queryLatencyBadge.textContent = "Snapshot Mode";
+        el.kpiModeNote.textContent = "โหมดตัวอย่าง (กำลังรอการเชื่อมต่อ Neon)";
+        renderOrders(currentRows);
+        renderCategories(categories);
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s === "completed") return "badge badge-completed";
+      if (s === "shipped") return "badge badge-shipped";
+      return "badge badge-processing";
+    }
+
+    function renderOrders(rows) {
+      const total = rows.length;
+      const sum = rows.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
+      const avg = total > 0 ? sum / total : 0;
+      const completed = rows.filter((r) => String(r.status).toLowerCase() === "completed").length;
+
+      el.kpiTotalOrders.textContent = total.toLocaleString();
+      el.kpiTotalRevenue.textContent = formatUsd(sum);
+      el.kpiAvgOrder.textContent = formatUsd(avg);
+      el.kpiCompleted.textContent = completed.toLocaleString();
+      el.kpiCompletedPct.textContent = total > 0
+        ? `${Math.round((completed / total) * 100)}% ของรายการที่แสดง`
+        : "0%";
+
+      if (total === 0) {
+        el.ordersTableBody.innerHTML = "";
+        el.ordersMobileCards.innerHTML = "";
+        el.emptyOrdersState.classList.remove("hidden");
+        return;
+      }
+
+      el.emptyOrdersState.classList.add("hidden");
+
+      // Desktop rows
+      el.ordersTableBody.innerHTML = rows.map((r) => `
+        <tr>
+          <td style="font-family:var(--font-mono);font-weight:700;color:var(--primary);">#${escapeHtml(r.order_id)}</td>
+          <td>${escapeHtml(r.order_date)}</td>
+          <td style="font-weight:600;">${escapeHtml(r.customer_name)}</td>
+          <td>${escapeHtml(r.product)}</td>
+          <td><span class="chip">${escapeHtml(r.category)}</span></td>
+          <td style="text-align:right;font-weight:700;">${escapeHtml(formatUsd(r.amount_usd))}</td>
+          <td><span class="${getStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+        </tr>
+      `).join("");
+
+      // Mobile cards
+      el.ordersMobileCards.innerHTML = rows.map((r) => `
+        <article class="order-card">
+          <div class="order-card-top">
+            <span class="order-id">#${escapeHtml(r.order_id)} · ${escapeHtml(r.order_date)}</span>
+            <span class="${getStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
+          </div>
+          <div class="order-product">${escapeHtml(r.product)}</div>
+          <div class="order-meta">
+            <span>👤 ${escapeHtml(r.customer_name)} · <span class="chip">${escapeHtml(r.category)}</span></span>
+            <span class="order-amount">${escapeHtml(formatUsd(r.amount_usd))}</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderCategories(categories) {
+      const selectedCat = el.categorySelect.value;
+      el.resetCatBtn.classList.toggle("hidden", !selectedCat);
+
+      // Sync dropdown options preserving selection
+      const existingValues = new Set(["", ...categories.map((c) => String(c.category))]);
+      const currentOptions = Array.from(el.categorySelect.options).map((o) => o.value);
+      if (
+        currentOptions.length !== existingValues.size ||
+        !currentOptions.every((v) => existingValues.has(v))
+      ) {
+        el.categorySelect.innerHTML =
+          `<option value="">ทุกหมวดหมู่ (Category)</option>` +
+          categories
+            .map((c) => `<option value="${escapeHtml(c.category)}">${escapeHtml(c.category)}</option>`)
+            .join("");
+        el.categorySelect.value = selectedCat;
+      }
+
+      if (!categories.length) {
+        el.categoryList.innerHTML = `<div class="empty-state">ไม่มีข้อมูลหมวดหมู่</div>`;
+        return;
+      }
+
+      const maxRev = Math.max(...categories.map((c) => Number(c.revenue_usd || 0)), 1);
+
+      el.categoryList.innerHTML = categories.map((c) => {
+        const rev = Number(c.revenue_usd || 0);
+        const pct = Math.max(6, Math.round((rev / maxRev) * 100));
+        const isSel = selectedCat === String(c.category);
+        return `
+          <div class="cat-item ${isSel ? "selected" : ""}" data-category="${escapeHtml(c.category)}">
+            <div class="cat-row">
+              <span>${escapeHtml(c.category)} <small style="color:var(--text-muted);font-weight:500;">(${escapeHtml(c.order_count)})</small></span>
+              <span>${escapeHtml(formatUsd(rev))}</span>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el.categoryList.querySelectorAll(".cat-item").forEach((node) => {
+        node.addEventListener("click", () => {
+          const clicked = node.getAttribute("data-category");
+          el.categorySelect.value = el.categorySelect.value === clicked ? "" : clicked;
+          refreshDashboard();
+        });
+      });
+    }
+
+    // Custom SQL Execution
+    function getPresetSql(preset) {
+      const t = getFullTableName();
+      switch (preset) {
+        case "by_category":
+          return `SELECT category,\n       COUNT(*) AS orders,\n       SUM(amount_usd) AS total_revenue_usd,\n       ROUND(AVG(amount_usd), 2) AS avg_order_usd\nFROM ${t}\nGROUP BY category\nORDER BY total_revenue_usd DESC;`;
+        case "top_customers":
+          return `SELECT customer_name,\n       COUNT(*) AS order_count,\n       SUM(amount_usd) AS total_spent_usd\nFROM ${t}\nGROUP BY customer_name\nORDER BY total_spent_usd DESC;`;
+        case "by_status":
+          return `SELECT status,\n       COUNT(*) AS order_count,\n       SUM(amount_usd) AS total_usd\nFROM ${t}\nGROUP BY status\nORDER BY order_count DESC;`;
+        default:
+          return `SELECT *\nFROM ${t}\nORDER BY order_date DESC, order_id DESC\nLIMIT 50;`;
+      }
+    }
+
+    async function executeCustomSql() {
+      const sql = el.customSqlInput.value.trim();
+      if (!sql) return;
+
+      if (!isLiveConnected) {
+        showError("กรุณารอการเชื่อมต่อ Neon ก่อนรัน Custom SQL");
+        
+        return;
+      }
+
+      showError("");
+      el.runCustomSqlBtn.disabled = true;
+      el.customSqlLatency.textContent = "Running...";
+
+      try {
+        const { rows, columns, elapsedMs } = await runNeonQuery(sql);
+        el.customSqlLatency.textContent = `${rows.length} rows · ${elapsedMs} ms`;
+
+        if (!rows.length) {
+          el.customSqlResultWrap.innerHTML = `<div class="empty-state">รันสำเร็จ (0 แถว)</div>`;
+          return;
+        }
+
+        const thead = `<thead><tr>${columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>`;
+        const tbody = `<tbody>${rows.map((r) => `<tr>${columns.map((c) => `<td>${escapeHtml(r[c] ?? "NULL")}</td>`).join("")}</tr>`).join("")}</tbody>`;
+        el.customSqlResultWrap.innerHTML = `<table>${thead}${tbody}</table>`;
+      } catch (err) {
+        el.customSqlLatency.textContent = "SQL Error";
+        showError(`SQL Error: ${err?.message || err}`);
+      } finally {
+        el.runCustomSqlBtn.disabled = false;
+      }
+    }
+
+    // Export current filtered orders to CSV
+    function exportCsv() {
+      if (!currentRows.length) return;
+      const cols = Object.keys(currentRows[0]);
+      const lines = [
+        cols.join(","),
+        ...currentRows.map((row) =>
+          cols.map((c) => `"${String(row[c] ?? "").replace(/"/g, '""')}"`).join(",")
+        )
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sample_orders_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event bindings
+
+    let searchTimer = null;
+    el.searchInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(refreshDashboard, 220);
+    });
+    el.categorySelect.addEventListener("change", refreshDashboard);
+    el.statusSelect.addEventListener("change", refreshDashboard);
+    el.sortSelect.addEventListener("change", refreshDashboard);
+    el.resetCatBtn.addEventListener("click", () => {
+      el.categorySelect.value = "";
+      refreshDashboard();
+    });
+    el.refreshBtn.addEventListener("click", refreshDashboard);
+    el.exportCsvBtn.addEventListener("click", exportCsv);
+
+    // Tab switching
+    el.tabDashboardBtn.addEventListener("click", () => {
+      el.tabDashboardBtn.classList.add("active");
+      el.tabSqlBtn.classList.remove("active");
+      el.dashboardView.classList.remove("hidden");
+      el.sqlView.classList.add("hidden");
+    });
+
+    el.tabSqlBtn.addEventListener("click", () => {
+      el.tabSqlBtn.classList.add("active");
+      el.tabDashboardBtn.classList.remove("active");
+      el.sqlView.classList.remove("hidden");
+      el.dashboardView.classList.add("hidden");
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el.customSqlInput.value = getPresetSql(btn.getAttribute("data-preset"));
+      });
+    });
+
+    el.runCustomSqlBtn.addEventListener("click", executeCustomSql);
+    el.customSqlInput.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        executeCustomSql();
+      }
+    });
+
+    // Boot
+    async function init() {
+      el.targetTableLabel.textContent = getFullTableName();
+      el.customSqlInput.value = getPresetSql("all");
+      await connectToNeon();
+    }
+
+    init();
+  </script>
+</body>
+</html>
